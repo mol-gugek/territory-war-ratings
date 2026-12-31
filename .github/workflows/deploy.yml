@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "pandas>=2.2,<4"
-      - run: python tw_site.py data _site https://territory-war.mighty-chlorians.com
+      - run: python tw_site.py data _site https://territory-war.mightychlorians.com
       - uses: actions/upload-pages-artifact@v5
       - id: pages
         uses: actions/deploy-pages@v5
