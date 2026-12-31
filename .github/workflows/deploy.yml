@@ -1,7 +1,5 @@
 name: Deploy site
-on:
-  push:
-    branches: [main]
+on:  # started by hand only until launch; then add: push: branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +20,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "pandas>=2.2,<4"
-      - run: python tw_site.py data _site https://territory-war.mightychlorians.com
+      - run: python tw_site.py data _site https://territory-war.maw-guild.org
       - uses: actions/upload-pages-artifact@v5
       - id: pages
         uses: actions/deploy-pages@v5

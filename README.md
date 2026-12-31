@@ -7,7 +7,7 @@ script that builds the website: a page per guild, with its Elo history and war l
 - `data/wars.csv`: one row per war, with both guilds' Elo before and after
 - `tw_site.py`, `site_assets/`: build the site from the data (needs only pandas)
 
-Every push to `main` rebuilds and deploys the site. The files are generated after each war, so changes
+The "Deploy site" workflow builds and deploys the site. The files are generated after each war, so changes
 made here by hand are overwritten.
 
 Records are close to complete from October 25, 2026. Before that they cover only some guilds, and there
