@@ -1,0 +1,14 @@
+<header><h1>TW guild ratings</h1><p class="mute">{{lead}}</p>
+<form class="controls" action="guilds.html"><label>Find a guild<input id="q" name="q" type="search" placeholder="Guild name"></label><button>Search</button></form></header>
+<section><h2>Top 25</h2>
+<div class="scroll"><table><thead><tr><th>Rank</th><th class="l nm">Guild</th><th>TW Elo</th><th>Perf+</th><th>Median join</th><th>Last 10</th></tr></thead><tbody>{{top}}</tbody></table></div>
+<p class="note"><a href="guilds.html">Browse every guild</a></p></section>
+<section><h2>Biggest upsets, {{war}}</h2>
+<div class="scroll"><table><thead><tr><th class="l nm">Winner</th><th>Elo then</th><th class="l nm2">Beat</th><th>Elo then</th><th>Elo chance</th></tr></thead><tbody>{{upsets}}</tbody></table></div></section>
+<section><h2>How to read this</h2><div class="how">
+<p><b>TW Elo</b> uses wins and losses only, weighted by how strong the opponent was. 1500 is average, and a bigger gap means better odds; the Elo chance on each war shows how much. Guilds rarely fight outside their own join range, so compare guilds with similar joins.</p>
+<p><b>Perf+</b> is wins against expectation over the last 10 wars. 100 means a guild won what its roster, join and stop-loss predicted; 120 means about 20% more. It is a rough guide, pulled toward 100 because 10 wars is a small sample.</p>
+<p><b>Elo chance</b> is the win chance from both ratings before the war. <b>Roster chance</b> comes from the two rosters, joins and stop-loss. An <b>upset win</b> is one of the last 10 won with an Elo chance under 40%.</p>
+<p><b>Ranked guilds</b> have at least 6 wars here and fought in one of the last 4. Joins are in millions of GP.</p>
+<p><b>Older wars</b> go back to {{first_war}}. Records are close to complete from {{full_from}}. Before that they cover only some guilds, and nothing between May and September 2024, so older Elo is rougher.</p>
+</div></section>
