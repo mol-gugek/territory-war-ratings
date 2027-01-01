@@ -1,5 +1,7 @@
 # Territory War Index
 
+**Live site: [territory-war.maw-guild.org](https://territory-war.maw-guild.org)**
+
 Territory War ratings for Star Wars: Galaxy of Heroes guilds. This repo holds the data and the small
 script that builds the website: a page per guild, with its rating history and war log.
 
