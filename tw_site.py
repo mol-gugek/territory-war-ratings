@@ -95,7 +95,7 @@ def layout(title: str, desc: str, body: str, root: str = "", here: str = "", scr
 <main id="main" tabindex="-1">
 {body}
 </main>
-<footer>By gugek, with Claude. Data: <a href="{root}guilds.csv">guilds.csv</a>, <a href="{root}wars.csv">wars.csv</a>. {CREDIT} \
+<footer>By gugek, with Claude. <a href="{root}index.html#data">Download the data</a>. {CREDIT} \
 Not affiliated with EA or Capital Games. Names with “?” are garbled by the game itself. “Unnamed guild” means no record has its name.{note}</footer>
 <script src="{root}tips.js"></script>
 {script}</body></html>
@@ -124,9 +124,14 @@ def upset_rows(wars: pd.DataFrame, names: dict, war: str, ranked: set, n: int = 
                      f"<td>{num(eb)}</td><td>{pct(p)}</td></tr>" for _, a, b, ea, eb, p in sorted(rows)[:n])
 
 
+def war_files(data: pathlib.Path) -> list[pathlib.Path]:
+    return sorted(data.glob("wars-[0-9][0-9][0-9][0-9].csv"))
+
+
 def read_wars(data: pathlib.Path) -> pd.DataFrame:
     blank = {c: [""] for c in ("win_chance_by_gp_a", "score_a", "score_b")}
-    return pd.read_csv(data / "wars.csv", keep_default_na=False, na_values=blank)
+    files = war_files(data)
+    return pd.concat([pd.read_csv(f, keep_default_na=False, na_values=blank) for f in files], ignore_index=True)
 
 
 def score(x: dict) -> str:
@@ -193,8 +198,13 @@ def guild_page(g, log: list[dict], names: dict, peers: list, meta: dict, url: st
                   url=url)
 
 
+def years(meta: dict) -> range:
+    return range(int(meta["first_war"][:4]), int(meta["through"][:4]) + 1)
+
+
 def llms(base: str, meta: dict) -> str:
     """A plain guide for AI agents (llmstxt.org): what is here and how to read it."""
+    wars = ", ".join(f"[wars-{y}.csv]({base}wars-{y}.csv)" for y in years(meta))
     return f"""# {SITE}
 
 > Elo-style ratings of Star Wars: Galaxy of Heroes guilds in Territory War. {num(meta["ranked"])} ranked guilds and \
@@ -208,7 +218,7 @@ For questions about many guilds, use the CSV files instead of reading guild page
 `perf_plus` compares wins with the wins expected from GP and stop-loss over up to 10 wars since Oct 2026 (above 100 = \
 more than expected, shrunk toward 100), `median_join_m` is GP in millions, and \
 `last10` lists results oldest first (W, L or T).
-- [wars.csv]({base}wars.csv): one row per war between `guild_a` and `guild_b`, which are `guild_id` values in guilds.csv. \
+- {wars}: one file per year, one row per war between `guild_a` and `guild_b`, which are `guild_id` values in guilds.csv. \
 `winner` is a, b or tie. `full_clear` is a, b, both or blank. Blank means not sure, not "no". \
 `win_chance_by_rating_a` is guild A's chance to win \
 from the two ratings before the war. `win_chance_by_gp_a` is an estimate from roster GP, joined GP and stop-loss, fitted \
@@ -238,7 +248,7 @@ def dataset(base: str, meta: dict) -> str:
     d = {"@context": "https://schema.org", "@type": "Dataset", "name": f"{SITE}: Territory War Guild Rankings", "url": base,
          "description": f"Elo-style ratings and war results for {num(meta['guilds'])} Star Wars: Galaxy of Heroes guilds in Territory War.",
          "creator": {"@type": "Person", "name": "gugek"}, "isAccessibleForFree": True, "dateModified": meta["through"],
-         "temporalCoverage": f"{meta['first_war']}/{meta['through']}", "distribution": [file("guilds.csv"), file("wars.csv")]}
+         "temporalCoverage": f"{meta['first_war']}/{meta['through']}", "distribution": [file("guilds.csv"), *(file(f"wars-{y}.csv") for y in years(meta))]}
     return '<script type="application/ld+json">' + json.dumps(d).replace("<", "\\u003c") + "</script>"
 
 
@@ -275,6 +285,7 @@ def one_page(data: pathlib.Path, out: pathlib.Path, site: pathlib.Path, shards: 
         f.write("\nwindow.META=" + dump(meta) + ";")
     home = re.search(r"<main[^>]*>(.*)</main>", (site / "index.html").read_text(), re.S)[1]
     home = re.sub(r'href="g/([^"]+)\.html"', lambda m: f'href="#g-{view_id(m[1])}"', home)
+    home = re.sub(r'<section id="data">.*?</section>', "", home, flags=re.S)  # the files are not part of this version
     home = home.replace('href="guilds.html"', 'href="#guilds"').replace('id="q"', 'id="hq"')
     (out / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{SITE}</title>
@@ -323,8 +334,8 @@ def build(data: pathlib.Path, out: pathlib.Path, base_url: str = "") -> dict:
     for f in ASSETS.iterdir():
         if f.suffix in (".css", ".js", ".svg", ".png") and f.name != "app.js":
             shutil.copy(f, out / f.name)
-    for f in ("guilds.csv", "wars.csv"):
-        shutil.copy(data / f, out / f)
+    for f in (data / "guilds.csv", *war_files(data)):
+        shutil.copy(f, out / f.name)
 
     span = f'{day(meta["first_war"])} to {day(meta["through"])}'
     top = guilds[guilds["rank"].notna()]
@@ -334,6 +345,7 @@ def build(data: pathlib.Path, out: pathlib.Path, base_url: str = "") -> dict:
         .replace("{{lead}}", f"{num(meta['ranked'])} ranked guilds and {num(meta['wars'])} Territory War matches, {span}.")
         .replace("{{full_from}}", day(meta.get("full_from") or meta["first_war"])).replace("{{first_war}}", day(meta["first_war"]))
         .replace("{{top}}", guild_rows(top.head(25))).replace("{{war}}", day(meta["through"]))
+        .replace("{{wars}}", ", ".join(f'<a href="{f.name}">{f.stem[5:]}</a>' for f in war_files(data)))
         .replace("{{marks}}", marks(guilds)).replace("{{upsets}}", upset_rows(wars, names, meta["through"], set(top.guild_id[:1000]))), here="index.html", url=base,
         head=base and dataset(base, meta) + '<link rel="alternate" type="text/plain" href="llms.txt" title="Guide for AI agents">'))
     (out / "guilds.html").write_text(layout(
@@ -376,8 +388,10 @@ def export(data: pathlib.Path, repo: pathlib.Path) -> dict:
     (repo / "data").mkdir(exist_ok=True)
     (repo / "site_assets").mkdir(exist_ok=True)
     (repo / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
-    for f in ("guilds.csv", "wars.csv", "meta.json"):
-        shutil.copy(data / f, repo / "data" / f)
+    for f in (repo / "data").glob("wars*.csv"):
+        f.unlink()
+    for f in (data / "guilds.csv", data / "meta.json", *war_files(data)):
+        shutil.copy(f, repo / "data" / f.name)
     for f in ASSETS.iterdir():
         shutil.copy(f, repo / "site_assets" / f.name)
     shutil.copy(__file__, repo / "tw_site.py")

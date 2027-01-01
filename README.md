@@ -4,7 +4,7 @@ Territory War ratings for Star Wars: Galaxy of Heroes guilds. This repo holds th
 script that builds the website: a page per guild, with its rating history and war log.
 
 - `data/guilds.csv`: one row per guild, with rank, rating and Perf+
-- `data/wars.csv`: one row per war, with both guilds' ratings before and after
+- `data/wars-YYYY.csv`: one file per year, one row per war, with both guilds' ratings before and after
 - `tw_site.py`, `site_assets/`: build the site from the data (needs only pandas)
 
 The "Deploy site" workflow builds and deploys the site. The files are generated after each war, so changes
