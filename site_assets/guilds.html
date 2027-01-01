@@ -1,5 +1,5 @@
-<header><h1>Guild Browser</h1></header>
-<section>
+<header class="intro"><h1>Guild Browser</h1>
+<p class="mute" id="count" aria-live="polite"></p>
 <div class="controls" id="controls">
 <label>Name<input id="q" type="search" placeholder="Guild name"></label>
 <label>Join from (M)<input id="jmin" type="number" inputmode="numeric" min="0" step="20" class="n"></label>
@@ -8,8 +8,8 @@
 <label>to<input id="emax" type="number" inputmode="numeric" step="50" class="n"></label>
 <label>Show<select id="show"><option value="ranked">Ranked guilds</option><option value="all">All guilds</option></select></label>
 <button id="reset" type="button">Clear</button>
-</div>
-<p class="note" id="count" aria-live="polite"></p>
+</div></header>
+<section>
 <noscript><p>This list needs JavaScript. Every guild is also in <a href="guilds.csv">guilds.csv</a>.</p></noscript>
 <div class="scroll"><table class="t-rank t-browse"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="note">Last 10: a filled dot is a win, a hollow dot is a loss, newest on the right.<span class="wider w-browse"> A wider screen shows more columns.</span></p>

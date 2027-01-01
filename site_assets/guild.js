@@ -66,16 +66,25 @@ function overview() {
   info.textContent = `${pts[a].date} to ${pts[b].date}, ${b - a + 1} wars`;
   buttons.forEach(([el, days]) => el.setAttribute('aria-pressed', b === N - 1 && a === (days ? since(days) : 0)));
 }
+// A button under a long table that shows all of it or only the start. It stays where it was clicked when the table shrinks.
+function expander(toggle) {
+  const d = document.createElement('div'), q = document.createElement('button'); d.className = 'pager'; q.type = 'button'; d.append(q);
+  const label = (open, n, what) => { q.textContent = open ? `Show fewer ${what}` : `Show all ${n} ${what}`; q.setAttribute('aria-expanded', open); };
+  q.addEventListener('click', () => {
+    const y = q.getBoundingClientRect().top, open = q.getAttribute('aria-expanded') !== 'true'; toggle(open);
+    if (!open) scrollBy({ top: q.getBoundingClientRect().top - y, behavior: 'instant' });
+  });
+  return [d, label];
+}
 // The war log lists the wars in the chart: the newest 30 first, the rest on request (all rows are in the page either way).
 const rows = [...document.querySelectorAll('#log tbody tr')], SHOW = 30, tally = (ps, r) => ps.filter(p => p.res === r).length;
-const more = document.createElement('div'), moreB = document.createElement('button'), about = document.createElement('p');
-more.className = 'pager'; about.className = 'mute'; more.append(moreB); let all = false;
-moreB.addEventListener('click', () => { all = true; list(); });
+let all = false;
+const [more, moreLabel] = expander(open => { all = open; list(); }), about = document.createElement('p'); about.className = 'mute';
 document.querySelector('#log').parentElement.after(more);
 function list() {
   const n = b - a + 1, cut = all || n <= SHOW + 10 ? n : SHOW, seen = pts.slice(a, b + 1);
   rows.forEach((r, k) => { const i = N - 1 - k; r.hidden = i > b || i <= b - cut; });
-  more.hidden = cut === n; moreB.textContent = `Show all ${n} wars`;
+  more.hidden = n <= SHOW + 10; moreLabel(all, n, 'wars');
   about.textContent = `${pts[a].date} to ${pts[b].date}: ${tally(seen, 'W')} won, ${tally(seen, 'L')} lost. Follows the dates picked on the chart.`;
 }
 // Head to head: every opponent in the whole log, most frequent first.
@@ -98,8 +107,8 @@ function list() {
       tr.hidden = os.length > 13 && i >= 10;
     });
     if (os.length > 13) {
-      const d = document.createElement('div'), q = document.createElement('button'); d.className = 'pager'; q.textContent = `Show all ${os.length} guilds`;
-      q.addEventListener('click', () => { div.querySelectorAll('tr').forEach(r => { r.hidden = false; }); d.remove(); }); d.append(q); div.append(d);
+      const [d, label] = expander(open => { div.querySelectorAll('tbody tr').forEach((r, i) => { r.hidden = !open && i >= 10; }); label(open, os.length, 'guilds'); });
+      label(false, os.length, 'guilds'); div.append(d);
     }
     pair.append(div);
   }
