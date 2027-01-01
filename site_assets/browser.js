@@ -1,11 +1,11 @@
 {
 const $ = id => document.getElementById(id), fmt = n => n == null ? '–' : n.toLocaleString('en-US');
-const KEYS = ['rank', 'id', 'name', 'elo', 'perf', 'join', 'w10', 'n10', 'upsets', 'wars', 'last'];
+const KEYS = ['rank', 'id', 'name', 'elo', 'perf', 'join', 'w10', 'n10', 'upsets', 'wars', 'last', 'res'];
 const ROWS = window.GUILDS.map(r => Object.fromEntries(KEYS.map((k, i) => [k, r[i]])));
 // [key, heading, first click sorts high to low, cell text]
-const COLS = [['rank', 'Rank', false, g => fmt(g.rank)], ['name', 'Guild', false, null], ['elo', 'TW Elo', true, g => fmt(g.elo)],
-  ['perf', 'Perf+', true, g => fmt(g.perf)], ['join', 'Median join', true, g => g.join.toFixed(1) + 'M'],
-  ['w10', 'Last 10', true, g => `${g.w10} of ${g.n10}`], ['upsets', 'Upset wins', true, g => g.upsets], ['wars', 'Wars', true, g => g.wars]];
+const COLS = [['rank', 'Rank', false, g => fmt(g.rank)], ['name', 'Guild', false, null], ['elo', 'Rating', true, g => fmt(g.elo)],
+  ['perf', 'Perf+', true, g => fmt(g.perf)], ['join', 'Median Join', true, g => g.join.toFixed(1) + 'M'],
+  ['w10', 'Last 10', true, null], ['upsets', 'Upset Wins', true, g => g.upsets], ['wars', 'Wars', true, g => g.wars]];
 const FIELDS = ['q', 'jmin', 'jmax', 'emin', 'emax', 'show'], PER = 100;
 let sort = 'rank', desc = false, page = 0;
 
@@ -20,7 +20,7 @@ function remember() {
   const p = new URLSearchParams();
   FIELDS.forEach(f => { const v = $(f).value; if (v && !(f === 'show' && v === 'ranked')) p.set(f, v); });
   if (sort !== 'rank' || desc) { p.set('sort', sort); if (desc) p.set('desc', '1'); }
-  try { history.replaceState(null, '', p.size ? '?' + p : location.pathname); } catch { /* opened from a folder */ }
+  try { history.replaceState(null, '', String(p) ? '?' + p : location.pathname); } catch { /* opened from a folder */ }
 }
 function draw() {
   const q = $('q').value.trim().toLowerCase(), lim = f => $(f).value === '' ? null : +$(f).value;
@@ -39,19 +39,26 @@ function draw() {
     COLS.forEach(([k, , , text]) => {
       const td = document.createElement('td');
       if (k === 'name') { td.className = 'l nm'; const l = document.createElement('a'); l.href = window.guildHref ? guildHref(g.id) : `g/${g.id}.html`; l.textContent = g.name; td.append(l); }
-      else td.textContent = text(g);
+      else if (k === 'w10') { // dots, oldest first: filled = won, hollow = lost
+        const s = document.createElement('span'); s.className = 'dots'; s.setAttribute('role', 'img');
+        s.setAttribute('aria-label', `${g.w10} of last ${g.n10} won`); s.dataset.tip = `${g.w10} of last ${g.n10} won, newest on the right`;
+        for (const r of g.res) { const i = document.createElement('i'); i.className = r; s.append(i); }
+        td.className = 'l'; td.append(s);
+      } else td.textContent = text(g);
       tr.append(td);
     });
     return tr;
   }));
+  const had = $('head').contains(document.activeElement);
   $('head').replaceChildren(...COLS.map(([k, h, high]) => {
     const th = document.createElement('th'), btn = document.createElement('button');
-    if (k === 'name') th.className = 'l nm';
+    if (k === 'name') th.className = 'l nm'; else if (k === 'w10') th.className = 'l';
     btn.type = 'button'; btn.textContent = h + (k === sort ? (desc ? ' ↓' : ' ↑') : '');
     if (k === sort) th.setAttribute('aria-sort', desc ? 'descending' : 'ascending');
     btn.onclick = () => { if (sort === k) desc = !desc; else { sort = k; desc = high; } page = 0; draw(); };
     th.append(btn); return th;
   }));
+  if (had) $('head').querySelector('[aria-sort] button').focus();
   $('count').textContent = r.length ? `${fmt(r.length)} guild${r.length === 1 ? '' : 's'}` : 'No guilds match. Try a wider range, or show all guilds.';
   $('page').textContent = `Page ${page + 1} of ${pages}`;
   $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;

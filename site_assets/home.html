@@ -1,14 +1,17 @@
-<header><h1>TW guild ratings</h1><p class="mute">{{lead}}</p>
-<form class="controls" action="guilds.html"><label>Find a guild<input id="q" name="q" type="search" placeholder="Guild name"></label><button>Search</button></form></header>
+<header><h1>Territory War Index</h1><p class="sub">Territory War Guild Rankings</p><p class="mute">{{lead}}</p>
+<form class="controls" action="guilds.html"><label>Find a Guild<input id="q" name="q" type="search" placeholder="Guild name"></label><button>Search</button></form></header>
 <section><h2>Top 25</h2>
-<div class="scroll"><table><thead><tr><th>Rank</th><th class="l nm">Guild</th><th>TW Elo</th><th>Perf+</th><th>Median join</th><th>Last 10</th></tr></thead><tbody>{{top}}</tbody></table></div>
-<p class="note"><a href="guilds.html">Browse every guild</a></p></section>
-<section><h2>Biggest upsets, {{war}}</h2>
-<div class="scroll"><table><thead><tr><th class="l nm">Winner</th><th>Elo then</th><th class="l nm2">Beat</th><th>Elo then</th><th>Elo chance</th></tr></thead><tbody>{{upsets}}</tbody></table></div></section>
-<section><h2>How to read this</h2><div class="how">
-<p><b>TW Elo</b> uses wins and losses only, weighted by how strong the opponent was. 1500 is average, and a bigger gap means better odds; the Elo chance on each war shows how much. Guilds rarely fight outside their own join range, so compare guilds with similar joins.</p>
-<p><b>Perf+</b> is wins against expectation over the last 10 wars. 100 means a guild won what its roster, join and stop-loss predicted; 120 means about 20% more. It is a rough guide, pulled toward 100 because 10 wars is a small sample.</p>
-<p><b>Elo chance</b> is the win chance from both ratings before the war. <b>Roster chance</b> comes from the two rosters, joins and stop-loss. An <b>upset win</b> is one of the last 10 won with an Elo chance under 40%.</p>
+<div class="scroll"><table class="t-rank"><thead><tr><th>Rank</th><th class="l nm">Guild</th><th>Rating</th><th>Perf+</th><th>Median Join</th><th class="l">Last 10</th></tr></thead><tbody>{{top}}</tbody></table></div>
+<p class="note">Last 10: a filled dot is a win, a hollow dot is a loss, newest on the right.<span class="wider w-rank"> A wider screen shows more columns.</span> <a href="guilds.html">Browse every guild</a></p></section>
+<section><h2>Biggest Upsets, {{war}}</h2>
+<div class="scroll"><table class="t-up"><thead><tr><th class="l nm">Winner</th><th>Winner's Rating</th><th class="l nm2">Loser</th><th>Loser's Rating</th><th>Winner's Chance by Rating</th></tr></thead><tbody>{{upsets}}</tbody></table></div>
+<p class="note">Wins between two guilds in the top 1,000.<span class="wider w-up"> A wider screen shows more columns.</span></p></section>
+<section><h2>How to Read This</h2><div class="how">
+<p><b>Rating</b> uses wins and losses only, weighted by how strong the opponent was. Every guild starts at 1,500, which stays close to average. Today {{marks}}. These marks rise over time as strong guilds keep winning, so go by rank and Top % when comparing across dates. A bigger gap between two guilds means better odds; the win chance by rating on each war shows how much. Guilds rarely fight outside their own join range, so compare guilds with similar joins.</p>
+<p><b>Perf+</b> compares a guild's wins with the wins expected from GP and stop-loss, over up to 10 wars since October 2026. Above 100 means more wins than expected, below 100 means fewer. It is a rough guide, pulled toward 100 because 10 wars is a small sample.</p>
+<p><b>Win Chance by Rating</b> uses only the two guilds' ratings before the war. <b>Win Chance by GP</b> ignores the ratings and uses both guilds' full roster GP, joined GP and stop-loss. Its formula is fitted on all wars since October 2026, so old values can change a little. An <b>upset win</b> is one of the last 10 won with a win chance by rating under 40%.</p>
 <p><b>Ranked guilds</b> have at least 6 wars here and fought in one of the last 4. Joins are in millions of GP.</p>
-<p><b>Older wars</b> go back to {{first_war}}. Records are close to complete from {{full_from}}. Before that they cover only some guilds, and nothing between May and September 2024, so older Elo is rougher.</p>
+<p><b>Scores</b> are shown for interest and do not affect ratings. A colored score is a <b>full clear</b>. That is worked out from the score and the number of slots, since the game does not report it. Only sure ones are marked, from Dec 16, 2026 on.</p>
+<p><b>Older wars</b> go back to {{first_war}}. Records are close to complete from {{full_from}}. Before that they cover only some guilds, so older ratings are rougher, and a guild with fewer wars on record may be rated too close to 1,500.</p>
+<p><b>How are ratings worked out?</b> They are Elo-style, like chess ratings: a win raises your rating, a loss lowers it, and an upset moves it more than an expected result. The method is based on Glicko, a close relative of Elo. The numbers are not on the chess scale, so 2,500 here does not mean what it does in chess. Read more about <a href="https://en.wikipedia.org/wiki/Elo_rating_system">Elo</a> and <a href="https://en.wikipedia.org/wiki/Glicko_rating_system">Glicko</a> on Wikipedia.</p>
 </div></section>

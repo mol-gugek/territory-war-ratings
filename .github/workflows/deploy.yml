@@ -1,5 +1,7 @@
 name: Deploy site
-on:  # started by hand only until launch; then add: push: branches: [main]
+on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
